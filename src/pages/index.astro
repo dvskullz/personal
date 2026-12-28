@@ -1,0 +1,70 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { books } from '../data/books';
+
+const writings = (await getCollection('writings', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 5);
+
+const journals = (await getCollection('journals', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf())
+  .slice(0, 5);
+
+const currentlyReading = books.filter((b) => b.status === 'reading');
+
+const formatDate = (date: Date) =>
+  date.toISOString().slice(0, 10);
+---
+
+<BaseLayout title="yourname — personal space">
+  <h1>Hey, I'm [Your Name].</h1>
+  <p>
+    Welcome to my corner of the internet. I write about software, ideas I'm exploring,
+    keep a small personal journal, and track the books I'm reading.
+  </p>
+  <p class="muted">
+    You can learn more <a href="/about">about me</a>, read my <a href="/writings">writings</a>,
+    or browse my <a href="/books">bookshelf</a>.
+  </p>
+
+  <div class="section-header">
+    <h2>Currently Reading</h2>
+    <a href="/books">all books →</a>
+  </div>
+  <ul class="book-list">
+    {currentlyReading.map((book) => (
+      <li class="book-item">
+        <span class="book-title">{book.title}</span>{' '}
+        <span class="book-author">— {book.author}</span>
+        {book.note && <p class="book-note">{book.note}</p>}
+      </li>
+    ))}
+  </ul>
+
+  <div class="section-header">
+    <h2>Recent Writings</h2>
+    <a href="/writings">all writings →</a>
+  </div>
+  <ul class="entry-list">
+    {writings.map((post) => (
+      <li class="entry-item">
+        <a href={`/writings/${post.id}`}>{post.data.title}</a>
+        <span class="entry-date">{formatDate(post.data.date)}</span>
+      </li>
+    ))}
+  </ul>
+
+  <div class="section-header">
+    <h2>Recent Journals</h2>
+    <a href="/journals">all journals →</a>
+  </div>
+  <ul class="entry-list">
+    {journals.map((entry) => (
+      <li class="entry-item">
+        <a href={`/journals/${entry.id}`}>{entry.data.title}</a>
+        <span class="entry-date">{formatDate(entry.data.date)}</span>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

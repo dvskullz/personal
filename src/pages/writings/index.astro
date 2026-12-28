@@ -1,0 +1,23 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+
+const writings = (await getCollection('writings', ({ data }) => !data.draft))
+  .sort((a, b) => b.data.date.valueOf() - a.data.date.valueOf());
+
+const formatDate = (date: Date) => date.toISOString().slice(0, 10);
+---
+
+<BaseLayout title="Writings — yourname" description="Essays and longer-form writing.">
+  <h1>Writings</h1>
+  <p class="muted">Essays, notes, and longer-form thoughts.</p>
+
+  <ul class="entry-list">
+    {writings.map((post) => (
+      <li class="entry-item">
+        <a href={`/writings/${post.id}`}>{post.data.title}</a>
+        <span class="entry-date">{formatDate(post.data.date)}</span>
+      </li>
+    ))}
+  </ul>
+</BaseLayout>

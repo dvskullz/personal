@@ -1,0 +1,40 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { books } from '../data/books';
+
+const reading = books.filter((b) => b.status === 'reading');
+const read = books
+  .filter((b) => b.status === 'read')
+  .sort((a, b) => (b.finishedYear ?? 0) - (a.finishedYear ?? 0));
+---
+
+<BaseLayout title="Books — yourname" description="Books I am reading and have read.">
+  <h1>Bookshelf</h1>
+  <p class="muted">
+    A living log of what I'm currently reading and books I've finished.
+  </p>
+
+  <h2>Currently Reading</h2>
+  <ul class="book-list">
+    {reading.map((book) => (
+      <li class="book-item">
+        <span class="book-title">{book.title}</span>{' '}
+        <span class="book-author">— {book.author}</span>
+        {book.note && <p class="book-note">{book.note}</p>}
+      </li>
+    ))}
+  </ul>
+
+  <h2>Read</h2>
+  <ul class="book-list">
+    {read.map((book) => (
+      <li class="book-item">
+        <span class="book-title">{book.title}</span>{' '}
+        <span class="book-author">
+          — {book.author}{book.finishedYear ? ` (${book.finishedYear})` : ''}
+        </span>
+        {book.note && <p class="book-note">{book.note}</p>}
+      </li>
+    ))}
+  </ul>
+</BaseLayout>
